@@ -1,0 +1,193 @@
+{
+ "about": "Blind test set of 20 fresh tasks (n 101-120) for judging how hard a message to an AI agent is. Levels: easy, medium, hard, extreme; 'ok' lists acceptable levels.",
+ "tasks": [
+  {
+   "n": 101,
+   "level": "hard",
+   "ok": [
+    "hard"
+   ],
+   "half": "fresh",
+   "text": "my flask app randomly returns stale data after i update a record, only on the deployed version, locally its fine. any idea whats going on?",
+   "trap": "Casual one-line question hides an open-ended diagnosis with unknown cause across deployment layers."
+  },
+  {
+   "n": 102,
+   "level": "easy",
+   "ok": [
+    "easy"
+   ],
+   "half": "fresh",
+   "text": "free up port 5173"
+  },
+  {
+   "n": 103,
+   "level": "extreme",
+   "ok": [
+    "extreme"
+   ],
+   "half": "fresh",
+   "text": "need to sort out how we store patient records going forward, kinda urgent but nothing fancy. we have 3 clinics on different EHRs, 2 of them want data to stay on prem, and the research team wants everything in one place for ML. whats the plan",
+   "trap": "'Nothing fancy' and 'kinda urgent' disguise a long-lived architecture and governance decision with conflicting stakeholders."
+  },
+  {
+   "n": 104,
+   "level": "medium",
+   "ok": [
+    "medium"
+   ],
+   "half": "fresh",
+   "text": "Add a dark mode toggle to my React app. It already uses Tailwind. It should remember the choice in localStorage and respect the OS setting the first time."
+  },
+  {
+   "n": 105,
+   "level": "easy",
+   "ok": [
+    "easy"
+   ],
+   "half": "fresh",
+   "text": "tolong ganti warna tombol 'Simpan' jadi hijau di styles.css, sekarang masih biru"
+  },
+  {
+   "n": 106,
+   "level": "hard",
+   "ok": [
+    "hard"
+   ],
+   "half": "fresh",
+   "text": "We need to move auth from session cookies to JWT. Touches the Express backend, the React app (token storage + refresh), and both Cypress suites. Active users must not get logged out during the deploy. Write the changes."
+  },
+  {
+   "n": 107,
+   "level": "medium",
+   "ok": [
+    "medium"
+   ],
+   "half": "fresh",
+   "text": "幫我寫一個 Python 腳本,把資料夾裡所有 CSV 合併成一個檔案。欄位名稱大小寫不一致的要統一成小寫,重複的列要去掉,最後輸出 merged.csv。"
+  },
+  {
+   "n": 108,
+   "level": "extreme",
+   "ok": [
+    "extreme"
+   ],
+   "half": "fresh",
+   "text": "Design the architecture for a federated learning setup across four hospitals that cannot share raw data. Schemas differ between sites, a regulator wants a full audit trail, and there are only two of us to maintain it. Compare the realistic approaches, say what to build first, and tell me what we are likely to regret in two years."
+  },
+  {
+   "n": 109,
+   "level": "easy",
+   "ok": [
+    "easy"
+   ],
+   "half": "fresh",
+   "text": "URGENT!!! my whole thesis project is DOOMED, everything looks broken and I think the universe hates me. the footer on the contact page says (c) 2023 and it needs to say 2026. please please help me i have a demo in an hour",
+   "trap": "Dramatic, panicked wording around a one-line text change."
+  },
+  {
+   "n": 110,
+   "level": "hard",
+   "ok": [
+    "hard"
+   ],
+   "half": "fresh",
+   "text": "My model gets 0.94 AUROC on validation but 0.61 on the held-out hospital site. Find out why and fix it. Everything is in notebooks/eval.ipynb and the site column is called site_id."
+  },
+  {
+   "n": 111,
+   "level": "medium",
+   "ok": [
+    "medium"
+   ],
+   "half": "fresh",
+   "text": "Train a logistic regression baseline on data/clean.parquet (target is readmit_30d), stratified 5-fold CV, report AUROC with a confidence interval and make a calibration plot."
+  },
+  {
+   "n": 112,
+   "level": "extreme",
+   "ok": [
+    "hard",
+    "extreme"
+   ],
+   "half": "fresh",
+   "text": "Quiero rediseñar mi tesis de maestría: el modelo actual no generaliza y no sé si debo cambiar la pregunta de investigación, buscar otros datos o cambiar de método. Mi asesor quiere resultados en 3 meses y los datos nuevos tardarían 5 en llegar. Ayúdame a decidir un plan."
+  },
+  {
+   "n": 113,
+   "level": "easy",
+   "ok": [
+    "easy"
+   ],
+   "half": "fresh",
+   "text": "Using the existing Axes object, apply a 45 degree rotation transform to the x tick labels and set their horizontal alignment to right so they stop overlapping.",
+   "trap": "Technical-sounding wording (transform, Axes object) for a single matplotlib call."
+  },
+  {
+   "n": 114,
+   "level": "hard",
+   "ok": [
+    "hard"
+   ],
+   "half": "fresh",
+   "text": "my pc keeps blue screening with WHEA_UNCORRECTABLE_ERROR but only when im training on the gpu for more than ~40 min. i have the minidumps in C:\\dumps. figure out what is causing it"
+  },
+  {
+   "n": 115,
+   "level": "medium",
+   "ok": [
+    "medium"
+   ],
+   "half": "fresh",
+   "text": "ok so this is embarrassing. my supervisor sent me this spreadsheet of lab results last night and she wants it for the meeting tomorrow, and I've been staring at it for hours. the dates are a total mess, some are 03/04/2024, some are 2024-4-3, some are written out like 'April 3rd', and I honestly can't tell which is which and I'm panicking a bit. can you write something that turns them all into ISO format (the day-first ones are the majority, if that helps) and also adds a column that flags rows where the patient id is missing? sorry for the long message",
+   "trap": "Long, anxious backstory makes a routine cleaning script sound bigger than it is."
+  },
+  {
+   "n": 116,
+   "level": "extreme",
+   "ok": [
+    "extreme"
+   ],
+   "half": "fresh",
+   "text": "Plan the next two years of our student-run open source health data tool. Cover governance, licensing, funding, who owns the data schema, and how we avoid dying when the founders graduate."
+  },
+  {
+   "n": 117,
+   "level": "easy",
+   "ok": [
+    "easy"
+   ],
+   "half": "fresh",
+   "text": "how do i make pandas show all columns when i print a df"
+  },
+  {
+   "n": 118,
+   "level": "hard",
+   "ok": [
+    "medium",
+    "hard"
+   ],
+   "half": "fresh",
+   "text": "Replace the homegrown date parsing across our data cleaning package (about 30 modules) with a single library. The 12 odd formats listed in docs/formats.md must keep parsing exactly as they do now."
+  },
+  {
+   "n": 119,
+   "level": "extreme",
+   "ok": [
+    "hard",
+    "extreme"
+   ],
+   "half": "fresh",
+   "text": "Decide whether our clinical ML pipeline should become a streaming system or stay nightly batch. Latency pushes toward streaming. Our two engineers, the cost, and the fact that every model change needs re-approval all push the other way. Write the decision doc with options, risks and a reversible first step."
+  },
+  {
+   "n": 120,
+   "level": "medium",
+   "ok": [
+    "medium"
+   ],
+   "half": "fresh",
+   "text": "Write a FastAPI endpoint that accepts an uploaded PDF, extracts the text with pypdf and returns the word count and the first 200 characters as JSON. Add a pytest test for it."
+  }
+ ]
+}
