@@ -12,6 +12,12 @@ Everything in these pictures is invented and comes from the included demo. It ru
 python demo.py
 ```
 
+## Purpose
+
+A coding agent asks its question, stops and waits. With one agent you notice. With ten, the questions are spread over ten threads, some of them depend on each other, and a few are about deleting things.
+
+The board answers three questions: what needs me now, what can wait, and who is still working. It is made for one person on one computer. If you run one or two agents at a time, T3 Code's own thread list is enough.
+
 ## What it does
 
 ### Puts questions in order
@@ -51,6 +57,45 @@ In a new chat, a Suggest button judges how hard the message is and offers a fitt
 Any thread can be found by title or by something said in it, then copied or saved as Markdown, plain text or JSON.
 
 It also lists projects whose work exists only on this computer, and it can run inside T3 Code as a page of its own ([picture](docs/images/in-t3.png)).
+
+## Use it with your own T3 Code
+
+The board works next to the T3 Code you already have (0.1.16), without changing it. You need Windows, Python 3.12 or later, Git, and the `claude` command, signed in.
+
+```
+git clone https://github.com/benedictdavon/where-was-i.git
+cd where-was-i
+.\start.cmd
+```
+
+It opens in your browser and reads your open threads. Reading uses your Claude account, see [the cost](#what-it-costs) below.
+
+To have the board, Copy chat and Suggest inside the T3 Code window, you build a changed copy of its page. The [setup guide](docs/setup.md#showing-the-board-inside-t3-code) has the steps.
+
+## What it costs
+
+The board is free, but Claude reads your threads and that uses your account. These numbers come from the `claude` command's own price report, using invented threads of about 5,000 characters and Sonnet 5.6, the default.
+
+| What | When | Time | API price |
+|---|---|---|---|
+| Summarise a thread | Its agent stops with something new | 5 s | $0.01 to $0.02 |
+| Compare all open threads | After such a change | 8 to 10 s | about $0.04 for 28 threads |
+| Suggest a model | You click it | 3 to 5 s | under $0.001, with Haiku 5.5 |
+
+One new message from an agent therefore costs about $0.06, and a hundred in a day about $6. By the same numbers, the first read of 28 threads comes to about $0.35. With a Claude subscription you don't pay per call, but it counts towards your usage limit.
+
+Nothing is read while the page is closed. You can pick a cheaper model on the Models page.
+
+## Tradeoffs
+
+| Choice | What it gives | What it costs |
+|---|---|---|
+| Claude reads the messages | It finds the real question in a long answer, and links between threads | Money or usage, a few seconds, and sometimes a wrong summary |
+| All open threads are compared after each change | Questions that block each other, or are out of date, are caught | The largest part of the cost |
+| Reading only while the page is open | No cost in the background | No alerts, and a short wait when you come back |
+| T3 Code's database is read directly | Works with T3 Code as it is | An update to T3 Code can break it |
+| Every answer waits 10 seconds, and deletions 20 | Time to undo | The agent starts a little later |
+| Python's standard library only | Nothing to install or keep up to date | One long server file, and more code written by hand |
 
 ## How it is built
 
@@ -101,7 +146,7 @@ npm install && npm test             # page tests, need Chrome and Python
 - Sending has been tested against the stand-in, and switching a thread's model against a separate copy of T3 Code. Answering real threads from the board still needs a longer trial.
 - Claude writes the questions and summaries, so they can be wrong. The agent's own message is one key press away (`M`).
 
-[Setup, settings and what is sent where](docs/setup.md)
+More on settings, keys and what is sent where is in the [setup guide](docs/setup.md).
 
 ---
 

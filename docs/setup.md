@@ -2,7 +2,11 @@
 
 You need Windows, Python 3.12 or later, Git, [T3 Code](https://github.com/pingdotgg/t3code) and the `claude` command, signed in.
 
-Double-click `start.cmd`. It opens http://127.0.0.1:47615 and stops by itself 30 minutes after you close the page. If Python isn't on your PATH, set `BOARD_PYTHON` to the full path of `pythonw.exe`.
+```
+git clone https://github.com/benedictdavon/where-was-i.git
+```
+
+Double-click `start.cmd` in that folder. It opens http://127.0.0.1:47615 and stops by itself 30 minutes after you close the page. If Python isn't on your PATH, set `BOARD_PYTHON` to the full path of `pythonw.exe`.
 
 ## Settings
 
@@ -18,18 +22,47 @@ Put any of these in a file called `config.json` next to `server.py`.
 | `port` | Address of the board | 47615 |
 | `t3_home` | T3 Code's data folder | `~/.t3` |
 
+For example:
+
+```json
+{
+  "repo_roots": ["C:/Users/you/code"],
+  "undo_seconds": 15
+}
+```
+
 Which model writes the summaries, answers Suggest and runs backup plans is set on the board's Models page. The model offered for each level of difficulty is in `models.py`.
 
 ## Showing the board inside T3 Code
 
-The button, Copy chat and Suggest are changes to T3 Code's page, kept in [a fork](https://github.com/benedictdavon/t3code/pull/1).
+You don't need this to use the board. It adds three things to the T3 Code window: a button that opens the board, a Copy button for whole chats, and Suggest in new chats.
 
-1. Check out the branch and run `vp i`.
-2. Create `apps/web/.env.local` with `VITE_BOARD_FOLDER=` and the full path of this folder.
-3. Run `vp build` in `apps/web`.
-4. In T3 Code, open View, then Use Custom Frontend, and pick `apps/web/dist`.
+They are [one commit on top of T3 Code 0.1.16](https://github.com/benedictdavon/t3code/pull/1), so your desktop app must be version 0.1.16 too. You can see yours under About T3 Code. A changed page has the same rights as the app itself, so look through the commit before you use it.
 
-View, then Restore Bundled Frontend goes back to the original. After a T3 Code update, the branch has to be brought up to date and built again.
+1. Install [Vite+](https://viteplus.dev/guide/). It provides the `vp` command and the right version of Node.
+2. Download the branch and install what the page needs. It takes about 3 GB of disk space.
+
+   ```
+   git clone -c core.longpaths=true --depth 1 --branch where-was-i-0.1.16 https://github.com/benedictdavon/t3code.git
+   cd t3code
+   vp i --filter "@t3tools/web..."
+   ```
+3. Create a text file `apps/web/.env.local` with one line, the folder that has `start.cmd` in it. Use forward slashes.
+
+   ```
+   VITE_BOARD_FOLDER=C:/path/to/where-was-i
+   ```
+4. Build the page.
+
+   ```
+   cd apps/web
+   vp build
+   ```
+5. In T3 Code, press Alt, open View, then Use Custom Frontend. Paste the full path of `apps/web/dist` and choose Trust and Use.
+
+"Where was I?" is now in the sidebar, and it starts the board when it isn't running. If the button is missing, check the line in `.env.local` and build again.
+
+View, then Restore Bundled Frontend goes back to the original. Do that when T3 Code updates, because the branch only fits 0.1.16.
 
 ## What is read and what is sent
 
