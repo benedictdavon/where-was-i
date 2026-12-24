@@ -81,28 +81,31 @@ async function takeChat(b,save){const id=save?b.dataset.savechat:b.dataset.copyc
   catch(e){say(e.message,6000)}finally{b.disabled=false;if(document.activeElement===document.body)b.focus()}}
 
 /* ---------- the office ---------- */
-let picked=null;
-const doorList=()=>openAsks().filter(a=>a.id!=='backup');
-const officeKey=()=>[S.working.map(x=>[x.id,agentState(x),(x.activity?.helpers||[]).length]),S.waiting.map(x=>[x.id,x.short]),doorList().map(a=>[a.id,a.level,a.failed]),picked,new Date().getHours()];
-function drawOffice(){const before=new Map([...sheet.querySelectorAll('[data-person]')].map(b=>[b.dataset.person,b.closest('li').getBoundingClientRect()]));const crew=S.working.map(x=>({x,s:agentState(x)})).sort((a,b)=>!!b.s.flag-!!a.s.flag),door=doorList(),rest=S.waiting,odd=crew.filter(c=>c.s.flag).length;
+/* With ?view=office the page is only the office: no questions, and Claude reads nothing. An agent that has stopped since the
+   board last read its thread stands at the door with "New message". */
+const only=new URLSearchParams(location.search).get('view')==='office';
+let picked=null,everyone=false;
+const doorList=()=>[...openAsks().filter(a=>a.id!=='backup'),...(S.stopped||[])];
+const officeKey=()=>[S.working.map(x=>[x.id,agentState(x),(x.activity?.helpers||[]).length]),S.waiting.map(x=>[x.id,x.short]),doorList().map(a=>[a.id,a.level,a.failed]),picked,everyone,new Date().getHours()];
+function drawOffice(){const before=new Map([...sheet.querySelectorAll('[data-person]')].map(b=>[b.dataset.person,b.closest('li').getBoundingClientRect()]));const crew=S.working.map(x=>({x,s:agentState(x)})).sort((a,b)=>!!b.s.flag-!!a.s.flag),door=doorList(),rest=S.waiting,most=n=>only&&everyone?Infinity:n,odd=crew.filter(c=>c.s.flag).length;
   const person=(x,art,name,line,cls='')=>`<li class="${cls}"><button data-person="${esc(x.id)}" aria-pressed="${picked===x.id}" title="${esc(name)}">${art}<b>${esc(name)}</b><span>${esc(line)}</span></button></li>`;
   const room=(cls,title,n,decor,people)=>`<section class="room ${cls}"><div class="wall"><h3>${title}<span>${n}</span></h3><div class="hang">${decor}</div></div><ul class="floor">${people}</ul></section>`;
-  const more=(n,to)=>n>0?`<li class="extra"><button data-view="${to}">${n} more</button></li>`:'';
+  const more=(n,to)=>n>0?`<li class="extra"><button ${only?'data-everyone':`data-view="${to}"`}>${n} more</button></li>`:'';
   const head=odd?`${count(odd,'agent')} ${odd===1?'has':'have'} gone quiet`:crew.length?`${count(crew.length,'agent')} at work`:'Nobody is at work right now';
-  sheet.innerHTML=`<div class="lhead"><h2 tabindex="-1">${head}</h2></div><p class="lead">${door.length?`${count(door.length,'agent')} ${door.length===1?'is':'are'} waiting at the door for you.`:'Nobody is waiting for you.'}</p>
+  sheet.innerHTML=`<div class="lhead"><h2 tabindex="-1">${head}</h2></div><p class="lead">${door.length?`${count(door.length,'agent')} ${door.length===1?'is':'are'} ${only?'at the door':'waiting at the door for you'}.`:'Nobody is waiting for you.'}</p>
    <div class="office">${room('desks','At work',crew.length,windowPane()+windowPane()+plant(),crew.map(({x,s})=>person(x,`<span class="art">${station(x,s.pose,x.activity?.helpers||[])}</span>`,x.title,s.text,`${s.flag?'flag':''} ${x.activity?.helpers.length?'team':''}`)).join('')+(crew.length<3?`<li class="empty">${emptyDesk()}</li>`.repeat(3-crew.length):''))}
-   ${room('door','Waiting for you',door.length,doorway(),door.slice(0,8).map(a=>person(a,`<span class="art">${figure(a,a.level<3||a.failed?mood(a):'idle')}</span>`,a.topic,levels[a.level][0],`lv${a.level}`)).join('')+more(door.length-8,'ask')||'<li class="hush">All clear</li>')}
-   ${room('lounge','Break room',rest.length,machine()+plant(),rest.slice(0,6).map(x=>person(x,`<span class="art">${seat(x,x.limit?'shut':'idle')}</span>`,x.topic||x.title,x.short||'Waiting on others')).join('')+more(rest.length-6,'waiting')||'<li class="hush">Empty</li>')}</div>
+   ${room('door',only?'At the door':'Waiting for you',door.length,doorway(),door.slice(0,most(8)).map(a=>person(a,`<span class="art">${figure(a,a.level<3||a.failed?mood(a):'idle')}</span>`,a.topic||a.title,a.level?levels[a.level][0]:'New message',`lv${a.level||3}`)).join('')+more(door.length-most(8),'ask')||'<li class="hush">All clear</li>')}
+   ${room('lounge','Break room',rest.length,machine()+plant(),rest.slice(0,most(6)).map(x=>person(x,`<span class="art">${seat(x,x.limit?'shut':'idle')}</span>`,x.topic||x.title,x.short||'Waiting on others')).join('')+more(rest.length-most(6),'waiting')||'<li class="hush">Empty</li>')}</div>
    <div id="person"></div>
    <p class="who">${makers.map(by=>`<span>${SVG('4 6 16 16','avatar',sprite({by,plain:1}))}${bodies[by].name}</span>`).join('')}<span>Same hat, same project</span></p>`;
   drawPerson();
   /* When an agent's state changes, it walks to its new room. */
   if(before.size)sheet.querySelectorAll('[data-person]').forEach(b=>{const li=b.closest('li'),o=before.get(b.dataset.person),r=li.getBoundingClientRect();if(!o){move(li,[{opacity:0},{opacity:1}],300);return}
     const x=o.left+o.width/2-r.left-r.width/2,y=o.top-r.top,far=Math.hypot(x,y);if(far<30)return;li.classList.add('walking');li.style.zIndex=2;move(li,[{transform:`translate(${x}px,${y}px)`},{transform:'none'}],Math.min(1600,500+far*1.6),'ease-in-out').then(()=>{li.classList.remove('walking');li.style.zIndex=''})})}
-function drawPerson(){const box=$('#person'),x=picked&&[...S.working,...S.waiting].find(x=>x.id===picked);if(!box)return;if(!x){box.innerHTML='';return}
-  const s=x.activity?agentState(x):{text:x.short||'Waiting on others',note:x.note};
+function drawPerson(){const box=$('#person'),x=picked&&[...S.working,...S.waiting,...(only?doorList():[])].find(x=>x.id===picked);if(!box)return;if(!x){box.innerHTML='';return}
+  const s=x.activity?agentState(x):x.why?{text:x.why[1],note:x.question}:S.stopped?.includes(x)?{text:`New message, ${ago(x.at)}`}:{text:x.short||'Waiting on others',note:x.note};
   box.innerHTML=`<div class="pcard">${figure(x,'idle')}<div class="t"><b>${esc(x.title)}</b><p>${esc(s.text)}${x.activity?.since?`, ${lasted(x.activity.since)}`:''}</p><p>${esc([(bodies[x.by]||bodies.other).name,x.project].join(' on '))}</p>${s.note?`<p>${esc(s.note)}</p>`:''}</div><div class="pbtns"><button class="quiet" data-readperson>Read message</button><button class="quiet" data-copychat="${esc(x.id)}">Copy chat</button><button class="quiet" data-open="${esc(x.id)}">Open in T3</button></div></div><div id="message"></div>`}
-function pickPerson(id){const a=get(id);if(a&&isOpen(a))return go(()=>{view='ask';cur=id},-1);picked=picked===id?null:id;reading=null;sheet.querySelectorAll('[data-person]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.person===picked));shownKey=sheetKey();drawPerson();$('#person').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
+function pickPerson(id){const a=get(id);if(!only&&a&&isOpen(a))return go(()=>{view='ask';cur=id},-1);picked=picked===id?null:id;reading=null;sheet.querySelectorAll('[data-person]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.person===picked));shownKey=sheetKey();drawPerson();$('#person').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
 
 /* ---------- drawing ---------- */
 const backAt=list=>{const u=list.map(a=>a.until).filter(Boolean)[0];return u&&new Date(u*1000).toDateString()===new Date().toDateString()?'today at 9:00':'tomorrow at 9:00'};
@@ -285,7 +288,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b|
   else if(d.copychat)takeChat(b,false);else if(d.savechat)takeChat(b,true);else if('morechats' in d){b.disabled=true;findChats(true)}
   else if(d.form){chat.form=d.form;keepChat();sheet.querySelectorAll('[data-form]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
   else if(d.role)pickModel(d.role,d.model);
-  else if(d.person)pickPerson(d.person);else if('readperson' in d)readMessage(picked);
+  else if(d.person)pickPerson(d.person);else if('readperson' in d)readMessage(picked);else if('everyone' in d){everyone=true;redraw()}
   else if(d.back)later(get(d.back),false);
   else if(d.view){if(d.view!==view)go(()=>{view=d.view},d.view==='ask'?-1:1)}
   else if('more' in d){moreLater=b.getAttribute('aria-expanded')!=='true';navKey='';drawNav()}
@@ -303,7 +306,7 @@ app.addEventListener('change',e=>{if('switch' in e.target.dataset){const a=get(c
 app.addEventListener('input',e=>{if(e.target.id==='find'){chat.q=e.target.value;chat.pending=true;$('[data-morechats]')?.remove();clearTimeout(chat.timer);chat.timer=setTimeout(()=>findChats(),220);return}const a=get(cur);if(e.target.tagName!=='TEXTAREA'||!a)return;mine(a).note=e.target.value;keep(a.id);grow(e.target);if(a.parts.length||confirming){confirming=null;drawSend()}});
 /* If a question vanishes while you type, the rest of what you type must not run as shortcuts. Click, Tab or Escape to go on. */
 addEventListener('pointerdown',()=>{deaf=false},true);
-document.addEventListener('keydown',e=>{if($('#help').open||!S)return;
+document.addEventListener('keydown',e=>{if($('#help').open||!S||only)return;
   if(deaf){if(e.key==='Tab'||e.key==='Escape')deaf=false;else if(!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault();return}
   if(e.target.matches?.('input[type=search]')){if(e.key==='Escape'&&!e.target.value)sheet.querySelector('[tabindex="-1"]').focus();return}const a=get(cur),asking=view==='ask'&&a&&isOpen(a);
   if(e.target.tagName==='TEXTAREA'){if(e.key==='Escape')sheet.querySelector('[tabindex="-1"]').focus();if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(asking&&!e.repeat)a.parts.length?sendParts():own()}return}
@@ -321,12 +324,12 @@ document.addEventListener('keydown',e=>{if($('#help').open||!S)return;
 let polling=null,touched=false;for(const t of ['pointerdown','keydown'])addEventListener(t,()=>{touched=true},true);
 function poll(){if(document.hidden)return Promise.resolve();return polling??=update().finally(()=>{polling=null})}
 async function update(){let s;
-  try{s=await api('/api/state')}
+  try{s=await api(only?'/api/office':'/api/state')}
   catch(e){if(e.status===403)return location.reload();if(e.status){if(S)S={...S,error:e.message};else message('The board can’t read T3.',esc(e.message))}else{offline=true;if(!S)message('The board isn’t running.','Start it and this page will continue.')}drawFoot();return}
   await idle();
   try{take(s)}catch(e){console.error(e);say('Something went wrong on this page. Reload it if it looks odd.',8000)}}
 function take(s){const first=!S,typing=document.activeElement?.tagName==='TEXTAREA'&&sheet.contains(document.activeElement);offline=false;S=s;
-  if(typeof present!=='undefined')present=new Set([...s.asks,...s.working,...s.waiting].map(x=>x.id));
+  if(typeof present!=='undefined')present=new Set([...s.asks,...s.working,...s.waiting,...(s.stopped||[])].map(x=>x.id));
   const sent=[];
   for(const j of s.jobs){const was=jobSeen.get(j.id);jobSeen.set(j.id,j.state);if(undone.has(j.id))continue;
     if(j.state==='sent'&&j.thread)forget(j.thread,j.rev);
@@ -359,4 +362,5 @@ if(host){app.classList.add('inside');saved=new URLSearchParams(location.search).
     e.preventDefault();tell({type:'key',key:e.key,code:e.code,ctrlKey:e.ctrlKey,metaKey:e.metaKey,altKey:e.altKey,shiftKey:e.shiftKey})})}
 const sys=matchMedia('(prefers-color-scheme:dark)');setTheme(saved?saved==='dark':sys.matches);sys.addEventListener('change',e=>{if(!saved)setTheme(e.matches)});
 const phone=matchMedia('(max-width:700px)'),place=()=>phone.matches?app.insertBefore($('#side'),$('#help')):app.prepend($('#side'));place();phone.addEventListener('change',place);
-message('Opening your threads…','');if(host)tell({type:'ready'});poll();setInterval(poll,4000);document.addEventListener('visibilitychange',poll);
+if(only){view='working';document.title='Office';for(const s of ['#side','#fold','.sep','#keys'])$(s).hidden=true}
+message(only?'Opening the office…':'Opening your threads…','');if(host)tell({type:'ready'});poll();setInterval(poll,4000);document.addEventListener('visibilitychange',poll);

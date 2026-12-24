@@ -405,6 +405,25 @@ class BoardTest(unittest.TestCase):
         self.assertIsNotNone(self.ask(1))
         self.assertEqual(self.board.state()["unread"], 1)
 
+    def test_the_office_alone_never_counts_as_an_open_board(self):
+        fresh = make_board(self.dir / "office")
+        fresh.last_seen -= 60
+        shown = fresh.office()
+        self.assertFalse(fresh.watched())
+        self.assertGreater(fresh.last_used, time.time() - 5)  # but it keeps the server running
+        self.assertEqual((shown["unread"], shown["jobs"], shown["error"]), (0, [], ""))
+        self.assertEqual([w["id"] for w in shown["working"]], [tid(8)])
+        self.assertIn(tid(10), [a["id"] for a in shown["asks"]])  # a failed run needs no reading
+        self.assertIn(tid(1), [t["id"] for t in shown["stopped"]])
+        self.assertEqual([t["at"] for t in shown["stopped"]], sorted((t["at"] for t in shown["stopped"]), reverse=True))
+        self.assertEqual(fresh.reader.read_calls, [])
+        fresh.read_changed()
+        shown = fresh.office()
+        self.assertEqual(shown["stopped"], [])  # what the board already read is used
+        self.assertIn(tid(1), [a["id"] for a in shown["asks"]])
+        self.assertNotIn("stopped", fresh.state())
+        self.assertTrue(fresh.watched())
+
     def test_database_is_opened_read_only(self):
         with self.board.t3.connect() as con, self.assertRaises(sqlite3.OperationalError):
             con.execute(f"DELETE FROM {P}threads")
@@ -440,10 +459,12 @@ class BoardTest(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--demo"]:  # a board on fake data, for trying the page: --demo <folder> [undo seconds]
+    if sys.argv[1:2] == ["--demo"]:  # a board on fake data, for trying the page: --demo <folder> [undo seconds] [quiet]
         folder = Path(sys.argv[2])
         demo = make_board(folder, float(sys.argv[3]) if len(sys.argv) > 3 else 10)
         add_agents(demo.t3.home)
+        if sys.argv[4:] == ["quiet"]:
+            demo.last_seen -= 60
         demo.start()
         web, number = serve(demo, "demo")
         print(number, flush=True)

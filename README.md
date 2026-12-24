@@ -44,6 +44,8 @@ The office view is drawn from the steps each agent records, such as editing a fi
 
 Their faces follow what is going on. They type, lean back to think, wave when they need you, get upset when a run fails and sleep through a usage limit.
 
+The office also has a page of its own, at http://127.0.0.1:47615/?view=office, and its own button inside T3 Code. Claude reads nothing for that page, so it costs nothing. An agent that has stopped since its thread was last read stands at the door with "New message", and you open the thread to see what it wants.
+
 ![Animated office with five agents at their desks](docs/images/office.gif)
 
 ### Suggests a model for the job

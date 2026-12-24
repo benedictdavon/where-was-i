@@ -846,8 +846,20 @@ class Board:
         return "failed", "T3 didn't confirm in time. Check the thread before trying again."
 
     # -- what the page shows
+    def office(self) -> dict:
+        """The office on its own. It never counts as an open board, so Claude reads nothing for it and no project is scanned."""
+        self.last_used = now()
+        stopped: list[dict] = []
+        shown = self.build_state(stopped)
+        stopped.sort(key=lambda t: -(t["at"] or 0))
+        return {**shown, "stopped": stopped, "unread": 0, "error": "", "jobs": []}
+
     def state(self) -> dict:
         self.last_seen = now()
+        return self.build_state([])
+
+    def build_state(self, stopped: list[dict]) -> dict:
+        """Everything on the board. Threads Claude hasn't read since their last message are added to `stopped`."""
         with self.lock:
             saved = copy.deepcopy(self.saved)
         threads = {t["id"]: t for t in self.t3.threads()}
@@ -883,6 +895,7 @@ class Board:
                              "options": [{"label": "Try again", "detail": "Continue where the agent left off.", "recommended": False, "deletes": False}]}, job))
             elif not card or card["rev"] != t["rev"] or links.get("revs", {}).get(tid) != t["rev"]:
                 unread += 1  # not read yet, or not yet checked against newer work
+                stopped.append(base)
             else:
                 stale = links.get("outdated", {}).get(tid)
                 if card["state"] == "needs_you" and not stale:
@@ -1155,7 +1168,7 @@ def make_handler(board: Board, port: int, token: str):
                 body = (HERE / "web" / name).read_bytes()
                 return self.reply(200, body.replace(b"__TOKEN__", token.encode()) if kind == "text/html" else body, kind)
             q = {k: v[0] for k, v in parse_qs(query, keep_blank_values=True, max_num_fields=10).items()}
-            gets = {"/api/state": lambda: board.state(), "/api/message": lambda: board.message(q["id"]),
+            gets = {"/api/state": lambda: board.state(), "/api/office": lambda: board.office(), "/api/message": lambda: board.message(q["id"]),
                     "/api/chats": lambda: board.chats(q), "/api/chat": lambda: board.chat(q)}
             self.act(gets.get(path, lambda: None))
 

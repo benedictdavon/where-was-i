@@ -35,7 +35,7 @@ Which model writes the summaries, answers Suggest and runs backup plans is set o
 
 ## Showing the board inside T3 Code
 
-You don't need this to use the board. It adds three things to the T3 Code window: a button that opens the board, a Copy button for whole chats, and Suggest in new chats.
+You don't need this to use the board. It adds four things to the T3 Code window: a button that opens the board, a button that opens only the office, a Copy button for whole chats, and Suggest in new chats.
 
 They are [one commit on top of T3 Code 0.1.16](https://github.com/benedictdavon/t3code/pull/1), so your desktop app must be version 0.1.16 too. You can see yours under About T3 Code. A changed page has the same rights as the app itself, so look through the commit before you use it.
 
