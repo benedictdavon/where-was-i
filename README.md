@@ -128,8 +128,8 @@ Four decisions shaped most of the code.
 
 | Tests | Count | What they cover |
 |---|---|---|
-| Server | 81 | Reading, ordering, sending, exports, security |
-| Page, in Chrome | 201 checks | Keyboard use, undo, live updates while typing, narrow screens |
+| Server | 82 | Reading, ordering, sending, exports, security |
+| Page, in Chrome | 212 checks | Keyboard use, undo, live updates while typing, narrow screens |
 
 The tests use an invented T3 database and a stand-in for the `t3` command. An audit of an earlier version found 56 problems, 13 of them serious. The most telling one was a delete confirmation that a double-click could skip. Those cases are now part of the test suite.
 

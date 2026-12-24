@@ -37,7 +37,7 @@ Which model writes the summaries, answers Suggest and runs backup plans is set o
 
 You don't need this to use the board. It adds four things to the T3 Code window: a button that opens the board, a button that opens only the office, a Copy button for whole chats, and Suggest in new chats.
 
-They are [one commit on top of T3 Code 0.1.16](https://github.com/benedictdavon/t3code/pull/1), so your desktop app must be version 0.1.16 too. You can see yours under About T3 Code. A changed page has the same rights as the app itself, so look through the commit before you use it.
+They are [two commits on top of T3 Code 0.1.16](https://github.com/benedictdavon/t3code/pull/1), so your desktop app must be version 0.1.16 too. You can see yours under About T3 Code. A changed page has the same rights as the app itself, so look through them before you use it.
 
 1. Install [Vite+](https://viteplus.dev/guide/). It provides the `vp` command and the right version of Node.
 2. Download the branch and install what the page needs. It takes about 3 GB of disk space.
@@ -60,7 +60,7 @@ They are [one commit on top of T3 Code 0.1.16](https://github.com/benedictdavon/
    ```
 5. In T3 Code, press Alt, open View, then Use Custom Frontend. Paste the full path of `apps/web/dist` and choose Trust and Use.
 
-"Where was I?" is now in the sidebar, and it starts the board when it isn't running. If the button is missing, check the line in `.env.local` and build again.
+At the bottom left of the sidebar, the tray icon opens "Where was I?" and the robot opens only the office. Either one starts the board when it isn't running. If they are missing, check the line in `.env.local` and build again.
 
 View, then Restore Bundled Frontend goes back to the original. Do that when T3 Code updates, because the branch only fits 0.1.16.
 
