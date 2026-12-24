@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-mode="page">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="board-token" content="__TOKEN__">
+<title>Where was I?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="clean.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside id="side">
+    <nav id="tabs" aria-label="Questions"></nav>
+    <nav id="rail" aria-label="Questions by importance"></nav>
+    <nav id="more" aria-label="Other threads"></nav>
+  </aside>
+  <div class="page frame">
+    <header class="bar"><button class="icon" id="fold" aria-label="Hide or show the list" title="Hide or show the list ( \ )"></button><i class="sep"></i><h1 id="crumb">Where was I?</h1>
+      <button class="icon" id="keys" aria-label="Shortcuts and help" title="Shortcuts and help ( ? )"></button><button class="icon" id="theme"></button></header>
+    <div id="grid"><div id="notices" role="alert"></div><main id="sheet"></main><p id="foot"></p></div>
+    <div id="toast" role="status"></div>
+  </div>
+<dialog id="help" aria-labelledby="helpt"><h2 id="helpt">Shortcuts</h2>
+  <div><span>Pick an answer</span><kbd>1 to 9</kbd></div><div><span>Send several answers</span><kbd>Enter</kbd></div>
+  <div><span>Skip or go back</span><span><kbd>J</kbd> <kbd>K</kbd></span></div><div><span>Write an answer</span><kbd>R</kbd></div>
+  <div><span>Read the agent’s message</span><kbd>M</kbd></div><div><span>Ask me tomorrow</span><kbd>L</kbd></div>
+  <div><span>Open the project in T3</span><kbd>O</kbd></div><div><span>Undo</span><kbd>U</kbd></div><div><span>Hide or show the list</span><kbd>\</kbd></div>
+  <p>Claude writes the questions and summaries, so read the agent’s message before a big decision.</p>
+  <form method="dialog"><button class="main">Done</button></form></dialog>
+</div>
+<script src="crew.js"></script>
+<script src="clean.js"></script>
+</body>
+</html>
