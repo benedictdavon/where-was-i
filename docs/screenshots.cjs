@@ -1,0 +1,13 @@
+// Takes the README's pictures from the demo board. Run: node docs/screenshots.cjs (npm install first)
+const {spawn}=require('child_process'),path=require('path'),fs=require('fs'),{launch,PY}=require('../tests/browser.cjs');
+const OUT=path.join(__dirname,'images'),PORT=47711,W=ms=>new Promise(r=>setTimeout(r,ms)),thread=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;fs.mkdirSync(OUT,{recursive:true});
+(async()=>{const demo=spawn(PY,['-X','utf8','-B',path.join(__dirname,'../demo.py'),'--port',String(PORT),'--no-browser']);demo.stderr.on('data',d=>process.stderr.write(d));await new Promise(r=>demo.stdout.once('data',r));
+ const b=await launch(),open=async(colorScheme,width=1280,height=800)=>{const c=await b.newContext({viewport:{width,height},deviceScaleFactor:2,colorScheme}),p=await c.newPage();p.on('pageerror',e=>console.log('page error',e.message));await p.goto(`http://127.0.0.1:${PORT}/`);await p.waitForFunction(()=>S&&!S.unread);await W(900);return p};
+ const shot=async(p,name)=>{await p.mouse.move(700,790);await W(300);await p.screenshot({path:path.join(OUT,name+'.png')})},ask=async(p,n)=>{const item=p.locator(`#rail [data-ask="${thread(n)}"]`);if(!await item.count()){await p.click('[data-more]');await W(300)}await item.click();await W(1100)};
+ const p=await open('light');await ask(p,2);await shot(p,'question');await ask(p,5);await p.click('[data-part="0"][data-v="1"]');await p.click('[data-send]');await W(500);await shot(p,'delete');
+ // A short loop of the office, made with ffmpeg when it is installed.
+ const frames=fs.mkdtempSync(path.join(require('os').tmpdir(),'office-')),film=await (await b.newContext({viewport:{width:1280,height:900},colorScheme:'dark'})).newPage();await film.goto(`http://127.0.0.1:${PORT}/`);await film.waitForFunction(()=>S&&!S.unread);await film.click('#more [data-view=working]');await film.mouse.move(2,2);await W(1200);
+ const box=await film.locator('.room.desks').boundingBox(),clip={x:box.x,y:box.y,width:Math.floor(box.width/2)*2,height:Math.floor(Math.min(box.height,896-box.y)/2)*2};for(let i=0;i<48;i++){const t=Date.now();await film.screenshot({path:path.join(frames,`${String(i).padStart(3,'0')}.png`),clip});await W(Math.max(0,100-(Date.now()-t)))}
+ try{require('child_process').execFileSync('ffmpeg',['-y','-loglevel','error','-framerate','10','-i',path.join(frames,'%03d.png'),'-vf','split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=none',path.join(OUT,'office.gif')])}catch{console.log('no office.gif: ffmpeg is not installed')}
+ fs.rmSync(frames,{recursive:true,force:true});
+ await b.close();demo.kill();setTimeout(()=>process.exit(),300)})();
