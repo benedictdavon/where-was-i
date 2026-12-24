@@ -46,6 +46,8 @@ Their faces follow what is going on. They type, lean back to think, wave when th
 
 The office also has a page of its own, at http://127.0.0.1:47615/?view=office, and its own button inside T3 Code. Claude reads nothing for that page, so it costs nothing. An agent that has stopped since its thread was last read stands at the door with "New message", and you open the thread to see what it wants.
 
+![The office page, with four agents at work and the others at the door or in the break room](docs/images/office-page.png)
+
 ![Animated office with five agents at their desks](docs/images/office.gif)
 
 ### Suggests a model for the job
